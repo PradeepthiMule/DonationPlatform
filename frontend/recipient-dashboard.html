@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipient Dashboard - DonateConnect</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <span>DonateConnect</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#requests" class="nav-link">My Requests</a>
+                <a href="#available" class="nav-link">Available Items</a>
+                <span class="nav-link" id="userWelcome">Welcome, Recipient</span>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Recipient Dashboard</h1>
+                <p class="dashboard-subtitle">Request essential items and track your requests</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-hand-paper card-icon" style="color: #e74c3c;"></i>
+                        <h3 class="card-title">Active Requests</h3>
+                    </div>
+                    <div class="stat-number">3</div>
+                    <p>Pending requests this month</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-check-circle card-icon" style="color: #27ae60;"></i>
+                        <h3 class="card-title">Items Received</h3>
+                    </div>
+                    <div class="stat-number">12</div>
+                    <p>Items received successfully</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-star card-icon" style="color: #f39c12;"></i>
+                        <h3 class="card-title">Feedback Score</h3>
+                    </div>
+                    <div class="stat-number">4.9</div>
+                    <p>Average feedback rating</p>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="showRequestModal()">
+                        <i class="fas fa-plus"></i>
+                        <span>Request Items</span>
+                    </button>
+                    <button class="action-btn" onclick="showEmergencyRequest()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Emergency Request</span>
+                    </button>
+                    <button class="action-btn" onclick="viewAvailableItems()">
+                        <i class="fas fa-search"></i>
+                        <span>Browse Available</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>My Requests</h2>
+                <div class="requests-list" id="requestsList">
+                    <!-- Requests will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Available Donations Nearby</h2>
+                <div class="donations-grid" id="availableDonations">
+                    <!-- Available donations will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Request Locations</h2>
+                <div id="requestMap" class="map-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Request Modal -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeRequestModal()">&times;</span>
+            <div class="request-form-container">
+                <h2>Request Essential Items</h2>
+                <form id="requestForm" onsubmit="handleRequest(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemCategory">Item Category</label>
+                            <select id="itemCategory" name="itemCategory" required>
+                                <option value="">Select category</option>
+                                <option value="food">Food Items</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="medical">Medical Supplies</option>
+                                <option value="educational">Educational Materials</option>
+                                <option value="household">Household Items</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemName">Specific Item Needed</label>
+                            <input type="text" id="itemName" name="itemName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity Needed</label>
+                            <input type="number" id="quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Urgency Level</label>
+                            <select id="urgency" name="urgency" required>
+                                <option value="low">Low - Can wait a week</option>
+                                <option value="medium">Medium - Needed within 3 days</option>
+                                <option value="high">High - Needed immediately</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason">Why do you need this? (Required)</label>
+                        <textarea id="reason" name="reason" rows="3" required placeholder="Please explain your situation and why you need these items..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="situationImages">Upload Images of Your Situation</label>
+                        <div class="image-upload-area" onclick="document.getElementById('situationImages').click()">
+                            <i class="fas fa-camera"></i>
+                            <p>Click to upload images showing your current situation</p>
+                            <small>This helps donors understand your need better</small>
+                        </div>
+                        <input type="file" id="situationImages" name="situationImages" multiple accept="image/*" style="display: none;" onchange="previewImages(this)">
+                        <div id="imagePreview" class="uploaded-images"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deliveryLocation">Delivery Location</label>
+                        <input type="text" id="deliveryLocation" name="deliveryLocation" required placeholder="Enter your address">
+                        <button type="button" class="btn-secondary" onclick="getCurrentLocation()">Use Current Location</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactInfo">Contact Information</label>
+                        <input type="tel" id="contactInfo" name="contactInfo" required placeholder="Phone number for coordination">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="availability">When are you available for delivery?</label>
+                        <select id="availability" name="availability" required>
+                            <option value="anytime">Anytime</option>
+                            <option value="weekdays">Weekdays Only</option>
+                            <option value="weekends">Weekends Only</option>
+                            <option value="mornings">Mornings (8AM-12PM)</option>
+                            <option value="afternoons">Afternoons (12PM-6PM)</option>
+                            <option value="evenings">Evenings (6PM-9PM)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="src/js/recipient-dashboard.js"></script>
+</body>
+</html>

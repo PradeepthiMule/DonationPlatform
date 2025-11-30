@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - DonateConnect</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <span>DonateConnect</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#donations" class="nav-link">My Donations</a>
+                <a href="#campaigns" class="nav-link">Campaigns</a>
+                <span class="nav-link" id="userWelcome">Welcome, Donor</span>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Donor Dashboard</h1>
+                <p class="dashboard-subtitle">Make a difference by donating essential items to those in need</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-gift card-icon" style="color: #e74c3c;"></i>
+                        <h3 class="card-title">Total Donations</h3>
+                    </div>
+                    <div class="stat-number">24</div>
+                    <p>Items donated this month</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-users card-icon" style="color: #27ae60;"></i>
+                        <h3 class="card-title">People Helped</h3>
+                    </div>
+                    <div class="stat-number">156</div>
+                    <p>Lives impacted by your donations</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-star card-icon" style="color: #f39c12;"></i>
+                        <h3 class="card-title">Impact Score</h3>
+                    </div>
+                    <div class="stat-number">4.8</div>
+                    <p>Average rating from recipients</p>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="showDonateModal()">
+                        <i class="fas fa-plus"></i>
+                        <span>Donate Items</span>
+                    </button>
+                    <button class="action-btn" onclick="showEmergencyDonation()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Emergency Donation</span>
+                    </button>
+                    <button class="action-btn" onclick="viewNearbyRequests()">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Nearby Requests</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Recent Donations</h2>
+                <div class="donations-list" id="donationsList">
+                    <!-- Donations will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Active Campaigns</h2>
+                <div class="campaigns-grid" id="activeCampaigns">
+                    <!-- Campaigns will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Donation Map</h2>
+                <div id="donationMap" class="map-container"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Donate Modal -->
+    <div id="donateModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeDonateModal()">&times;</span>
+            <div class="donate-form-container">
+                <h2>Donate Items</h2>
+                <form id="donateForm" onsubmit="handleDonation(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemCategory">Item Category</label>
+                            <select id="itemCategory" name="itemCategory" required>
+                                <option value="">Select category</option>
+                                <option value="food">Food Items</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="medical">Medical Supplies</option>
+                                <option value="educational">Educational Materials</option>
+                                <option value="household">Household Items</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemName">Item Name</label>
+                            <input type="text" id="itemName" name="itemName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" name="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="condition">Condition</label>
+                            <select id="condition" name="condition" required>
+                                <option value="new">New</option>
+                                <option value="like-new">Like New</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="3" placeholder="Describe the items you're donating..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="donationReason">Why are you donating? (Optional)</label>
+                        <textarea id="donationReason" name="donationReason" rows="2" placeholder="Share your motivation for donating..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemImages">Upload Images</label>
+                        <input type="file" id="itemImages" name="itemImages" multiple accept="image/*">
+                        <small>Upload photos of the items you're donating</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pickupLocation">Pickup Location</label>
+                        <input type="text" id="pickupLocation" name="pickupLocation" required placeholder="Enter your address">
+                        <button type="button" class="btn-secondary" onclick="getCurrentLocation()">Use Current Location</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="availability">Availability</label>
+                        <select id="availability" name="availability" required>
+                            <option value="anytime">Anytime</option>
+                            <option value="weekdays">Weekdays Only</option>
+                            <option value="weekends">Weekends Only</option>
+                            <option value="specific">Specific Times</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large">Submit Donation</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="src/js/donor-dashboard.js"></script>
+</body>
+</html>

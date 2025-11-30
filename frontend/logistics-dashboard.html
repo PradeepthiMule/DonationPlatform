@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Dashboard - DonateConnect</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <span>DonateConnect Logistics</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="#routes" class="nav-link">Routes</a>
+                <a href="#inventory" class="nav-link">Inventory</a>
+                <a href="#deliveries" class="nav-link">Deliveries</a>
+                <span class="nav-link" id="userWelcome">Welcome, Logistics</span>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Logistics Dashboard</h1>
+                <p class="dashboard-subtitle">Coordinate transportation, manage inventory, and ensure timely delivery</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-truck card-icon" style="color: #3498db;"></i>
+                        <h3 class="card-title">Active Deliveries</h3>
+                    </div>
+                    <div class="stat-number">8</div>
+                    <p>Currently in transit</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-route card-icon" style="color: #e74c3c;"></i>
+                        <h3 class="card-title">Routes Today</h3>
+                    </div>
+                    <div class="stat-number">12</div>
+                    <p>Scheduled delivery routes</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-warehouse card-icon" style="color: #f39c12;"></i>
+                        <h3 class="card-title">Inventory Items</h3>
+                    </div>
+                    <div class="stat-number">245</div>
+                    <p>Items in warehouse</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <i class="fas fa-clock card-icon" style="color: #27ae60;"></i>
+                        <h3 class="card-title">Avg Delivery Time</h3>
+                    </div>
+                    <div class="stat-number">2.3</div>
+                    <p>Days average delivery</p>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="schedulePickup()">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Schedule Pickup</span>
+                    </button>
+                    <button class="action-btn" onclick="optimizeRoutes()">
+                        <i class="fas fa-route"></i>
+                        <span>Optimize Routes</span>
+                    </button>
+                    <button class="action-btn" onclick="updateInventory()">
+                        <i class="fas fa-boxes"></i>
+                        <span>Update Inventory</span>
+                    </button>
+                    <button class="action-btn" onclick="emergencyDelivery()">
+                        <i class="fas fa-ambulance"></i>
+                        <span>Emergency Delivery</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Live Delivery Map</h2>
+                <div id="logisticsMap" class="logistics-map"></div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Active Routes</h2>
+                <div class="delivery-routes" id="activeRoutes">
+                    <!-- Routes will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Inventory Management</h2>
+                <div class="data-table">
+                    <div class="table-header">Current Inventory</div>
+                    <div class="table-content" id="inventoryTable">
+                        <!-- Inventory will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Delivery Schedule</h2>
+                <div class="data-table">
+                    <div class="table-header">Today's Deliveries</div>
+                    <div class="table-content" id="deliverySchedule">
+                        <!-- Schedule will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Schedule Pickup Modal -->
+    <div id="pickupModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closePickupModal()">&times;</span>
+            <div class="pickup-form-container">
+                <h2>Schedule Pickup</h2>
+                <form id="pickupForm" onsubmit="handlePickupSchedule(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="donorName">Donor Name</label>
+                            <input type="text" id="donorName" name="donorName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donorPhone">Contact Number</label>
+                            <input type="tel" id="donorPhone" name="donorPhone" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pickupAddress">Pickup Address</label>
+                        <textarea id="pickupAddress" name="pickupAddress" rows="2" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemDescription">Items Description</label>
+                            <input type="text" id="itemDescription" name="itemDescription" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="estimatedWeight">Estimated Weight (kg)</label>
+                            <input type="number" id="estimatedWeight" name="estimatedWeight" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pickupDate">Pickup Date</label>
+                            <input type="date" id="pickupDate" name="pickupDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupTime">Preferred Time</label>
+                            <select id="pickupTime" name="pickupTime" required>
+                                <option value="">Select time slot</option>
+                                <option value="morning">Morning (9AM-12PM)</option>
+                                <option value="afternoon">Afternoon (12PM-4PM)</option>
+                                <option value="evening">Evening (4PM-7PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="deliveryAddress">Delivery Address</label>
+                        <textarea id="deliveryAddress" name="deliveryAddress" rows="2" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="priority">Priority Level</label>
+                            <select id="priority" name="priority" required>
+                                <option value="normal">Normal</option>
+                                <option value="high">High</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleType">Vehicle Required</label>
+                            <select id="vehicleType" name="vehicleType" required>
+                                <option value="bike">Motorcycle</option>
+                                <option value="car">Car</option>
+                                <option value="van">Van</option>
+                                <option value="truck">Truck</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large">Schedule Pickup</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="src/js/logistics-dashboard.js"></script>
+</body>
+</html>

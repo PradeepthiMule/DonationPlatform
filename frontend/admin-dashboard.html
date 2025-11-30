@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - DonateConnect</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <span>DonateConnect Admin</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#overview" class="nav-link">Overview</a>
+                <a href="#campaigns" class="nav-link">Campaigns</a>
+                <a href="#users" class="nav-link">Users</a>
+                <a href="#reports" class="nav-link">Reports</a>
+                <span class="nav-link" id="adminWelcome">Welcome, Admin</span>
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Admin Dashboard</h1>
+                <p class="dashboard-subtitle">Manage platform operations and ensure transparency</p>
+            </div>
+
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <i class="fas fa-users stat-icon" style="color: #3498db;"></i>
+                    <div class="stat-value">2,847</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-gift stat-icon" style="color: #e74c3c;"></i>
+                    <div class="stat-value">1,234</div>
+                    <div class="stat-label">Active Donations</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-bullhorn stat-icon" style="color: #f39c12;"></i>
+                    <div class="stat-value">45</div>
+                    <div class="stat-label">Active Campaigns</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-truck stat-icon" style="color: #27ae60;"></i>
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Deliveries Today</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line stat-icon" style="color: #9b59b6;"></i>
+                    <div class="stat-value">₹2.4M</div>
+                    <div class="stat-label">Total Impact Value</div>
+                </div>
+            </div>
+
+            <div class="action-section">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="createCampaign()">
+                        <i class="fas fa-plus"></i>
+                        <span>Create Campaign</span>
+                    </button>
+                    <button class="action-btn" onclick="manageUsers()">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Manage Users</span>
+                    </button>
+                    <button class="action-btn" onclick="viewReports()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>View Reports</span>
+                    </button>
+                    <button class="action-btn" onclick="emergencyAlert()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Emergency Alert</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3 class="chart-title">Donation Trends</h3>
+                    <canvas id="donationChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">User Distribution</h3>
+                    <canvas id="userChart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Recent Activities</h2>
+                <div class="data-table">
+                    <div class="table-header">Recent Platform Activities</div>
+                    <div class="table-content" id="activitiesTable">
+                        <!-- Activities will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>Campaign Management</h2>
+                <div class="campaigns-grid" id="adminCampaigns">
+                    <!-- Campaigns will be loaded here -->
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <h2>User Management</h2>
+                <div class="data-table">
+                    <div class="table-header">User Overview</div>
+                    <div class="table-content" id="usersTable">
+                        <!-- Users will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create Campaign Modal -->
+    <div id="campaignModal" class="modal">
+        <div class="modal-content large-modal">
+            <span class="close" onclick="closeCampaignModal()">&times;</span>
+            <div class="campaign-form-container">
+                <h2>Create New Campaign</h2>
+                <form id="campaignForm" onsubmit="handleCampaignCreation(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="campaignTitle">Campaign Title</label>
+                            <input type="text" id="campaignTitle" name="campaignTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="campaignType">Campaign Type</label>
+                            <select id="campaignType" name="campaignType" required>
+                                <option value="">Select type</option>
+                                <option value="emergency">Emergency Relief</option>
+                                <option value="seasonal">Seasonal Drive</option>
+                                <option value="community">Community Support</option>
+                                <option value="education">Education Support</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="campaignDescription">Description</label>
+                        <textarea id="campaignDescription" name="campaignDescription" rows="4" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="targetAmount">Target Amount (₹)</label>
+                            <input type="number" id="targetAmount" name="targetAmount" min="1000" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endDate">End Date</label>
+                            <input type="date" id="endDate" name="endDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Urgency Level</label>
+                            <select id="urgency" name="urgency" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="campaignImage">Campaign Image</label>
+                        <input type="file" id="campaignImage" name="campaignImage" accept="image/*">
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large">Create Campaign</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="src/js/admin-dashboard.js"></script>
+</body>
+</html>

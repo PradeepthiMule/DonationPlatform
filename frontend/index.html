@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DonateConnect - Helping Communities in Need</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <span>DonateConnect</span>
+            </div>
+            <div class="nav-menu">
+                <a href="javascript:void(0)" class="nav-link" onclick="scrollToSection('home')">Home</a>
+                <a href="javascript:void(0)" class="nav-link" onclick="scrollToSection('campaigns')">Campaigns</a>
+                <a href="javascript:void(0)" class="nav-link" onclick="scrollToSection('features')">About</a>
+                <button class="btn-primary" onclick="showAuthModal('login')">Login</button>
+                <button class="btn-secondary" onclick="showAuthModal('signup')">Sign Up</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1>Connect Hearts, Share Hope</h1>
+                <p>Join our community to donate essentials and help those in need during emergencies and disasters</p>
+                <div class="hero-buttons">
+                    <button class="btn-large btn-primary" onclick="showAuthModal('signup')">Start Donating</button>
+                    <button class="btn-large btn-outline" onclick="showAuthModal('signup')">Request Help</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&h=400&fit=crop" alt="Community helping">
+            </div>
+        </section>
+
+        <section id="features" class="features-section">
+            <div class="container">
+                <h2>How It Works</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <h3>Donate Items</h3>
+                        <p>List food, clothing, and essentials for those in need</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Track Location</h3>
+                        <p>Use interactive maps to coordinate donations</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-truck"></i>
+                        <h3>Logistics Support</h3>
+                        <p>Efficient delivery and inventory management</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Transparent Process</h3>
+                        <p>Track your donations and see their impact</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="campaigns" class="campaigns-section">
+            <div class="container">
+                <h2>Active Campaigns</h2>
+                <div id="campaignsList" class="campaigns-grid">
+                    <!-- Campaigns will be loaded dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <section id="map-section" class="map-section">
+            <div class="container">
+                <h2>Donation Locations</h2>
+                <div id="map" class="map-container"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAuthModal()">&times;</span>
+            <div id="authContent">
+                <!-- Auth forms will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="src/js/main.js"></script>
+</body>
+</html>
